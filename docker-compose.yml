@@ -1,0 +1,182 @@
+name: facturestock
+
+networks:
+  facturestock-net:
+    driver: bridge
+
+volumes:
+  invoice-db-data:
+  stock-db-data:
+  tax-db-data:
+
+services:
+  invoice-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: facturestock
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - invoice-db-data:/var/lib/postgresql/data
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d facturestock"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  stock-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: stockdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - stock-db-data:/var/lib/postgresql/data
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stockdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  tax-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: taxdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - tax-db-data:/var/lib/postgresql/data
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d taxdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  stock-service:
+    build:
+      context: ./stock-service
+    environment:
+      SERVER_PORT: 8081
+      GRPC_PORT: 9090
+      DB_URL: jdbc:postgresql://stock-db:5432/stockdb
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    ports:
+      - "8081:8081"
+      - "9090:9090"
+    depends_on:
+      stock-db:
+        condition: service_healthy
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  tax-service:
+    build:
+      context: ./tax-service
+    environment:
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://tax-db:5432/taxdb
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    ports:
+      - "8082:8082"
+    depends_on:
+      tax-db:
+        condition: service_healthy
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  invoice-service:
+    build:
+      context: ./invoice-service
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://invoice-db:5432/facturestock
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      STOCK_GRPC_ADDRESS: static://stock-service:9090
+      TAX_SOAP_URI: http://tax-service:8082/ws
+    depends_on:
+      invoice-db:
+        condition: service_healthy
+      stock-service:
+        condition: service_healthy
+      tax-service:
+        condition: service_healthy
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    environment:
+      INVOICE_SERVICE_URL: http://invoice-service:8080
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+    ports:
+      - "8080:8080"
+    depends_on:
+      invoice-service:
+        condition: service_healthy
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - facturestock-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
