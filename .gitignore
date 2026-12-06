@@ -1,0 +1,40 @@
+# Build output
+target/
+build/
+out/
+*.class
+*.jar.original
+
+# Node
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+*.swp
+
+# Maven / Java
+.mvn/wrapper/maven-wrapper.jar.sha1
+hs_err_pid*
+replay_pid*
+
+# Logs / runtime
+*.log
+logs/
+.mvn/timing.properties
+
+# Postman scratch
+.postman/
