@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -30,6 +31,7 @@ public class Product {
     @Column(name = "price", nullable = false, precision = 12, scale = 3)
     private BigDecimal price;
 
+    @Min(0)
     @Column(name = "stock", nullable = false)
     private int stock;
 
