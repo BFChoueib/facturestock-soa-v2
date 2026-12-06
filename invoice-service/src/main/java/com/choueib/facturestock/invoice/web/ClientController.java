@@ -1,6 +1,7 @@
 package com.choueib.facturestock.invoice.web;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.choueib.facturestock.invoice.dto.ClientRequest;
 import com.choueib.facturestock.invoice.dto.ClientResponse;
@@ -42,7 +43,8 @@ public class ClientController {
     }
 
     @PostMapping
-    @Operation(summary = "Create a client")
+    @Operation(summary = "Create a client",
+            responses = @ApiResponse(responseCode = "201", description = "Created with a Location header"))
     public ResponseEntity<ClientResponse> create(@Valid @RequestBody ClientRequest request) {
         ClientResponse created = clientService.create(request);
         return ResponseEntity
@@ -57,7 +59,9 @@ public class ClientController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete a client")
+    @Operation(summary = "Delete a client",
+            responses = @ApiResponse(responseCode = "204", description = "Deleted"))
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         clientService.delete(id);
         return ResponseEntity.noContent().build();

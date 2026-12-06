@@ -4,6 +4,7 @@ import com.choueib.facturestock.invoice.dto.InvoiceCreateRequest;
 import com.choueib.facturestock.invoice.dto.InvoiceResponse;
 import com.choueib.facturestock.invoice.service.InvoiceService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -40,7 +41,8 @@ public class InvoiceController {
     }
 
     @PostMapping
-    @Operation(summary = "Create an invoice (tax first, then stock reservation)")
+    @Operation(summary = "Create an invoice (tax first, then stock reservation)",
+            responses = @ApiResponse(responseCode = "201", description = "Created with a Location header"))
     public ResponseEntity<InvoiceResponse> create(@Valid @RequestBody InvoiceCreateRequest request) {
         InvoiceResponse created = invoiceService.create(request);
         return ResponseEntity

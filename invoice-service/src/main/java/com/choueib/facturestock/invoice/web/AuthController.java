@@ -4,6 +4,7 @@ import com.choueib.facturestock.invoice.dto.LoginRequest;
 import com.choueib.facturestock.invoice.dto.LoginResponse;
 import com.choueib.facturestock.invoice.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,6 +25,7 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Exchange credentials for an 8-hour HS256 JWT")
+    @SecurityRequirements
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
     }

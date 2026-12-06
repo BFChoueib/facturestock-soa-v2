@@ -5,6 +5,7 @@ import com.choueib.facturestock.invoice.dto.ProductResponse;
 import com.choueib.facturestock.invoice.dto.SyncStockResponse;
 import com.choueib.facturestock.invoice.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -43,7 +44,8 @@ public class ProductController {
     }
 
     @PostMapping
-    @Operation(summary = "Create a product and set its initial stock")
+    @Operation(summary = "Create a product and set its initial stock",
+            responses = @ApiResponse(responseCode = "201", description = "Created with a Location header"))
     public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductRequest request) {
         ProductResponse created = productService.create(request);
         return ResponseEntity
@@ -58,7 +60,9 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete a product not used by an invoice")
+    @Operation(summary = "Delete a product not used by an invoice",
+            responses = @ApiResponse(responseCode = "204", description = "Deleted"))
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         productService.delete(id);
         return ResponseEntity.noContent().build();
