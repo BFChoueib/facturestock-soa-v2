@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package facturestock.stock.v1;
+
+option java_multiple_files = true;
+option java_package = "com.choueib.stock.grpc";
+option java_outer_classname = "StockProto";
+
+// Stock service contract, version 1.
+//
+// Evolution rule: fields may only be ADDED with new tag numbers. Tag numbers are
+// never reused and never renumbered. Removing or changing the type/semantics of an
+// existing field is a breaking change and requires a new package, e.g.
+// facturestock.stock.v2.
+service StockService {
+  // Returns the stock level of one product.
+  rpc GetStock(GetStockRequest) returns (StockLevel);
+
+  // Creates or replaces the stock level of one product (absolute value).
+  rpc SetStock(SetStockRequest) returns (StockLevel);
+
+  // Atomically reserves all requested quantities (all or nothing).
+  rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+
+  // Releases previously reserved quantities (compensation path).
+  rpc ReleaseStock(ReserveStockRequest) returns (ReserveStockResponse);
+
+  // Server streaming: pushes every stock level, optionally only low stock ones.
+  rpc StreamStockLevels(StreamStockLevelsRequest) returns (stream StockLevel);
+}
+
+message GetStockRequest {
+  int64 product_id = 1;
+}
+
+message SetStockRequest {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}
+
+message StockLevel {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}
+
+message StockItem {
+  int64 product_id = 1;
+  int32 quantity = 2;
+}
+
+message ReserveStockRequest {
+  string reference = 1;
+  repeated StockItem items = 2;
+}
+
+message ReserveStockResponse {
+  repeated StockLevel remaining = 1;
+}
+
+message StreamStockLevelsRequest {
+  bool low_stock_only = 1;
+  int32 threshold = 2;
+}
