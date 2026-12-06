@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="http://facturestock.com/tax/v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://facturestock.com/tax/v1" targetNamespace="http://facturestock.com/tax/v1">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://facturestock.com/tax/v1">
+
+  <xs:element name="ValidateTaxIdRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="taxId" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="ValidateTaxIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="taxId" type="xs:string"/>
+        <xs:element name="valid" type="xs:boolean"/>
+        <xs:element name="message" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="TaxableLine">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="description" type="xs:string"/>
+      <xs:element name="amount" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="category" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="TaxedLine">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="description" type="xs:string"/>
+      <xs:element name="amountExcludingTax" type="xs:decimal"/>
+      <xs:element name="category" type="xs:string"/>
+      <xs:element name="rate" type="xs:decimal"/>
+      <xs:element name="taxAmount" type="xs:decimal"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="ComputeTaxRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element maxOccurs="unbounded" name="line" type="tns:TaxableLine"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="ComputeTaxResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element maxOccurs="unbounded" name="line" type="tns:TaxedLine"/>
+        <xs:element name="totalExcludingTax" type="xs:decimal"/>
+        <xs:element name="totalTax" type="xs:decimal"/>
+        <xs:element name="stampDuty" type="xs:decimal"/>
+        <xs:element name="totalIncludingTax" type="xs:decimal"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="ComputeTaxRequest">
+    <wsdl:part element="tns:ComputeTaxRequest" name="ComputeTaxRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ValidateTaxIdResponse">
+    <wsdl:part element="tns:ValidateTaxIdResponse" name="ValidateTaxIdResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ComputeTaxResponse">
+    <wsdl:part element="tns:ComputeTaxResponse" name="ComputeTaxResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ValidateTaxIdRequest">
+    <wsdl:part element="tns:ValidateTaxIdRequest" name="ValidateTaxIdRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="TaxPort">
+    <wsdl:operation name="ComputeTax">
+      <wsdl:input message="tns:ComputeTaxRequest" name="ComputeTaxRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ComputeTaxResponse" name="ComputeTaxResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ValidateTaxId">
+      <wsdl:input message="tns:ValidateTaxIdRequest" name="ValidateTaxIdRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ValidateTaxIdResponse" name="ValidateTaxIdResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="TaxPortSoap11" type="tns:TaxPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ComputeTax">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ComputeTaxRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ComputeTaxResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ValidateTaxId">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ValidateTaxIdRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ValidateTaxIdResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="TaxPortService">
+    <wsdl:port binding="tns:TaxPortSoap11" name="TaxPortSoap11">
+      <soap:address location="http://localhost:8082/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
