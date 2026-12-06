@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: invoice-service
+          uri: ${INVOICE_SERVICE_URL:http://localhost:8080}
+          predicates:
+            - Path=/api/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html,/actuator/circuitbreakers
+          filters:
+            - PreserveHostHeader
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - http://localhost:5173
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - Location
+            allowCredentials: true
+            maxAge: 3600
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 30s
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
