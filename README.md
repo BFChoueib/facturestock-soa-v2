@@ -56,6 +56,14 @@ cp .env.example .env
 docker compose up -d --build --wait
 ```
 
+Sous Windows PowerShell :
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+docker compose up -d --build --wait
+```
+
 - Interface : <http://localhost:5173>
 - API via la gateway : <http://localhost:8080/api/v1>
 - Swagger UI : <http://localhost:8080/swagger-ui.html>
