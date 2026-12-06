@@ -34,7 +34,7 @@ TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
 echo "$TOKEN"
 ```
 
-Réponse attendue : `{"token":"eyJ...","username":"admin"}`. Le jeton est valable 8 heures.
+Réponse attendue : `{"token":"<jeton JWT>","username":"admin"}`. Le jeton est valable 8 heures.
 Un mauvais mot de passe renvoie `401` avec le message `Wrong username or password`.
 
 PowerShell :
