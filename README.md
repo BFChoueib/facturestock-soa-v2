@@ -1,12 +1,12 @@
 # FactureStock
 
-[![CI](https://github.com/OWNER/facturestock-soa/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/facturestock-soa/actions/workflows/ci.yml)
+[![CI](https://github.com/BFChoueib/facturestock-soa/actions/workflows/ci.yml/badge.svg)](https://github.com/BFChoueib/facturestock-soa/actions/workflows/ci.yml)
 
 Projet d'architecture SOA et services web : facturation avec gestion de stock. Trois
 services métier (REST, gRPC, SOAP), chacun avec sa propre base PostgreSQL, derrière une API
 Gateway qui valide les JWT, et une interface React servie par nginx.
 
-> Remplacez `OWNER` dans le badge par votre compte GitHub une fois le dépôt publié.
+Dépôt GitHub : <https://github.com/BFChoueib/facturestock-soa>.
 
 ## Architecture
 
